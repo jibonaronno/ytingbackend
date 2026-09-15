@@ -1,5 +1,7 @@
 
-This PR bootstraps `ytingbackend` as a Vercel-native Next.js backend focused on the first auth milestone: user registration, login, phone verification, token refresh, and protected user reads. It aligns the API surface and project structure with the requested Supabase/PostgreSQL schema and mobile-app REST usage.
+This PR bootstraps `ytingbackend` as a Vercel-native Next.js backend focused on the first auth milestone: user registration, login, 
+phone verification, token refresh, and protected user reads. It aligns the API surface and project structure with the requested 
+Supabase/PostgreSQL schema and mobile-app REST usage.
 
 - **Backend scaffold**
   - Added a minimal Next.js + TypeScript project layout for serverless deployment on Vercel
