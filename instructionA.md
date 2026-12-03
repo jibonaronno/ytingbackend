@@ -58,6 +58,12 @@ Copy `.env.example` to `.env.local`.
 cp .env.example .env.local
 ```
 
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
 Fill in these values:
 
 - `SUPABASE_URL` = your Supabase project URL
@@ -183,14 +189,14 @@ curl -X POST http://localhost:3000/api/auth/refresh-token \
 
 ```bash
 curl http://localhost:3000/api/users/profile \
-  -H "Authorization: ******"
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
 ### Get user by id
 
 ```bash
 curl http://localhost:3000/api/users/USER_ID \
-  -H "Authorization: ******"
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
 Notes:
@@ -212,8 +218,9 @@ Your provided SQL schema matches what this backend uses.
 - Passwords are hashed with `bcryptjs`
 - JWTs are signed with separate access/refresh secrets
 - `/api/users/*` routes are protected by Next.js middleware
-- Failed logins are tracked
-- Accounts are temporarily locked after repeated failed logins
+- Failed logins are tracked in `login_audit_log`
+- Accounts are locked for 15 minutes after 5 failed logins
+- Phone OTPs are 6 digits and expire after 10 minutes
 - Sensitive database fields like `password_hash` are never returned in API responses
 
 ## 10. Suggested production rollout order

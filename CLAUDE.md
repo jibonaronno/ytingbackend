@@ -76,7 +76,7 @@ Update this section whenever a task is started, finished, or discovered.
 - [x] Register, login (email/username/phone), refresh token, verify phone
 - [x] Protected user endpoints (`/api/users/profile`, `/api/users/[id]`) with middleware
 - [x] Failed-login tracking, temporary account lock, login audit log
-- [x] Setup/deploy documentation (`instructionA.md`)
+- [x] Setup/deploy documentation (`instructionA.md`), reviewed against code and corrected
 
 ### In progress
 - (none)
@@ -90,7 +90,8 @@ Update this section whenever a task is started, finished, or discovered.
 - [ ] Rate limiting on auth endpoints.
 - [ ] Email verification flow.
 - [ ] Add an automated test suite (unit tests for `lib/`, integration tests for API routes).
-- [ ] Fix mojibake in the project-structure tree in `instructionA.md` §2.
+- [ ] Next.js 16 deprecates `middleware.ts` in favor of `proxy.ts`; migrate when convenient.
 
 ### Known issues / notes
 - `copilot/nextjs-backend-structure` is fully merged into `main`; it has no unique commits.
+- Docs are UTF-8 (box-drawing chars). Windows PowerShell 5.1 `Get-Content` shows them garbled unless `-Encoding UTF8` is used; the files themselves are fine.
