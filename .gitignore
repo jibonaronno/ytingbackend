@@ -40,3 +40,4 @@ yarn-error.log*
 
 # local secrets copy (do not commit)
 .local
+vercel-recovery-codes.txt

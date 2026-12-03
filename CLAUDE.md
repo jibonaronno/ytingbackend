@@ -87,7 +87,8 @@ Update this section whenever a task is started, finished, or discovered.
 
 ### To do
 - [ ] **Security:** rotate the Supabase service role key, JWT secrets, and Vercel recovery codes that were committed to `main` (commit `59da113`).
-- [ ] **Security:** untrack `.local`, `vercel-recovery-codes.txt`, `connectionA.md` and remove them from git history (`git filter-repo`/BFG) then force-push.
+- [x] **Security:** delete `.local` and untrack `vercel-recovery-codes.txt`; both are now in `.gitignore`.
+- [ ] **Security:** remove `.local` and `vercel-recovery-codes.txt` from git history (`git filter-repo`/BFG), then force-push. Decide whether `connectionA.md` (contains the publishable key only) should stay tracked.
 - [ ] Remove stray files from the repo: `D--documentsA--MachineLearning--chatbot.txt` (empty), `commit_notes_01.txt`.
 - [ ] Send OTPs via an SMS provider instead of only storing them.
 - [ ] Refresh-token revocation/rotation (currently stateless; logout is not possible).
