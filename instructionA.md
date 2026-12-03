@@ -13,6 +13,8 @@ Implemented endpoints:
 - `GET /api/users/profile`
 - `GET /api/users/[id]`
 - `GET /api/health`
+- `GET /api/admin/db-check` (requires `x-admin-key`)
+- `GET /api/admin/users?page=N` (requires `x-admin-key`)
 
 Core features:
 
@@ -27,7 +29,11 @@ Core features:
 ```text
 ytingbackend/
 ├── pages/
+│   ├── index.tsx
 │   ├── api/
+│   │   ├── admin/
+│   │   │   ├── db-check.ts
+│   │   │   └── users.ts
 │   │   ├── auth/
 │   │   │   ├── register.ts
 │   │   │   ├── login.ts
@@ -38,6 +44,7 @@ ytingbackend/
 │   │   │   └── profile.ts
 │   │   └── health.ts
 ├── lib/
+│   ├── admin.ts
 │   ├── auth.ts
 │   ├── env.ts
 │   ├── jwt.ts
@@ -72,6 +79,7 @@ Fill in these values:
 - `JWT_REFRESH_SECRET` = different long random secret for refresh tokens
 - `ACCESS_TOKEN_TTL` = default `15m`
 - `REFRESH_TOKEN_TTL` = default `30d`
+- `ADMIN_DASHBOARD_KEY` = long random key for the admin dashboard on the home page (optional; if unset, `/api/admin/*` returns 503)
 
 > Do not commit `.env.local`.
 
@@ -202,6 +210,19 @@ curl http://localhost:3000/api/users/USER_ID \
 Notes:
 - non-admin users can only fetch their own record
 - admins can fetch other users
+
+### Admin dashboard (home page)
+
+Open `http://localhost:3000/`, enter the `ADMIN_DASHBOARD_KEY` value, then:
+- **Check DB connection** runs a query against `users` and shows latency and user count
+- **Load users** shows the newest 10 users; **Prev**/**Next** page through the rest
+
+Equivalent API calls:
+
+```bash
+curl http://localhost:3000/api/admin/db-check -H "x-admin-key: YOUR_ADMIN_KEY"
+curl "http://localhost:3000/api/admin/users?page=1" -H "x-admin-key: YOUR_ADMIN_KEY"
+```
 
 ## 8. Database notes
 

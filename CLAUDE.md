@@ -21,7 +21,7 @@ There is no test suite yet. Validate changes with `npm run lint` and `npm run bu
 
 ## Environment
 
-Copy `.env.example` to `.env.local`. Required (validated in `lib/env.ts`): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, `JWT_REFRESH_SECRET`. Optional: `ACCESS_TOKEN_TTL` (default `15m`), `REFRESH_TOKEN_TTL` (default `30d`).
+Copy `.env.example` to `.env.local`. Required (validated in `lib/env.ts`): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, `JWT_REFRESH_SECRET`. Optional: `ACCESS_TOKEN_TTL` (default `15m`), `REFRESH_TOKEN_TTL` (default `30d`), `ADMIN_DASHBOARD_KEY` (enables `/api/admin/*`; read directly in `lib/admin.ts`, not via `getEnv()`).
 
 **Never commit secrets.** `.gitignore` ignores `.env*` (except `.env.example`). Do not add keys, tokens, or recovery codes to any tracked file, including docs.
 
@@ -29,9 +29,11 @@ Copy `.env.example` to `.env.local`. Required (validated in `lib/env.ts`): `SUPA
 
 ```text
 pages/
-  index.tsx                 # landing page listing endpoints
+  index.tsx                 # landing page + admin dashboard (DB check, paginated users table)
   api/
     health.ts               # GET  /api/health
+    admin/db-check.ts       # GET  /api/admin/db-check      (x-admin-key)
+    admin/users.ts          # GET  /api/admin/users?page=N  (x-admin-key, 10 per page, newest first)
     auth/register.ts        # POST /api/auth/register
     auth/login.ts           # POST /api/auth/login
     auth/verify-phone.ts    # POST /api/auth/verify-phone
@@ -39,6 +41,7 @@ pages/
     users/profile.ts        # GET  /api/users/profile   (protected)
     users/[id].ts           # GET  /api/users/:id       (protected; self or admin)
 lib/
+  admin.ts     # x-admin-key check (timing-safe) and error-message helper for admin routes
   auth.ts      # business logic: register, login, refresh, verify phone, user lookup
   jwt.ts       # sign/verify access & refresh tokens, Bearer parsing
   env.ts       # cached, validated env config
@@ -77,6 +80,7 @@ Update this section whenever a task is started, finished, or discovered.
 - [x] Protected user endpoints (`/api/users/profile`, `/api/users/[id]`) with middleware
 - [x] Failed-login tracking, temporary account lock, login audit log
 - [x] Setup/deploy documentation (`instructionA.md`), reviewed against code and corrected
+- [x] Admin dashboard on home page: DB connection check + latest users table with Prev/Next (protected by `ADMIN_DASHBOARD_KEY`)
 
 ### In progress
 - (none)
