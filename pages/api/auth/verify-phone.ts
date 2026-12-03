@@ -1,7 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { verifyPhoneCode } from "@/lib/auth";
-import { getBearerToken, verifyAccessToken } from "@/lib/jwt";
+import { assertSameOrigin } from "@/lib/csrf";
+import { sendError } from "@/lib/errors";
+import { enforceRateLimit, RATE_LIMITS } from "@/lib/rateLimit";
+import { resolveSession } from "@/lib/session";
 import type { VerifyPhonePayload } from "@/lib/types";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -11,19 +14,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const body = req.body as VerifyPhonePayload;
-    const bearerToken = getBearerToken(req.headers.authorization);
-    const verifiedToken = bearerToken ? await verifyAccessToken(bearerToken) : null;
+    assertSameOrigin(req);
+    await enforceRateLimit(req, [RATE_LIMITS.verifyPhone]);
+
+    const body = (typeof req.body === "object" && req.body !== null ? req.body : {}) as Partial<VerifyPhonePayload>;
+    const session = await resolveSession(req, res);
+    // body.userId is only honoured without a session, for older mobile clients.
     const result = await verifyPhoneCode({
-      otpCode: body.otpCode,
-      userId: body.userId ?? verifiedToken?.sub,
+      otpCode: body.otpCode as string,
+      userId: session ? session.user.user_id : body.userId,
     });
 
     return res.status(200).json(result);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Phone verification failed";
-    const statusCode = message.includes("required") || message.includes("expired") || message.includes("Invalid") || message.includes("No active") ? 400 : 500;
-
-    return res.status(statusCode).json({ error: message });
+    return sendError(res, error, "Phone verification failed");
   }
 }

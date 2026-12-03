@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { getUserById } from "@/lib/auth";
+import { sendError } from "@/lib/errors";
+import { getUserRecordById, sanitizeUser } from "@/lib/users";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "GET") {
@@ -26,11 +27,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(403).json({ error: "Forbidden" });
   }
 
+  // A malformed id cannot match any user; answering here avoids a database type error.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestedId)) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
   try {
-    const user = await getUserById(requestedId);
-    return res.status(200).json({ user });
+    const user = await getUserRecordById(requestedId);
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    return res.status(200).json({ user: sanitizeUser(user) });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to load user";
-    return res.status(500).json({ error: message });
+    return sendError(res, error, "Failed to load user");
   }
 }

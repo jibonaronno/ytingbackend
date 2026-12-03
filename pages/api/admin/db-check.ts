@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { getErrorMessage, requireAdminKey } from "@/lib/admin";
+import { authorizeAdminRequest } from "@/lib/admin";
 import { createServerSupabaseClient } from "@/lib/supabase";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -9,7 +9,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  if (!requireAdminKey(req, res)) {
+  if (!(await authorizeAdminRequest(req, res))) {
     return;
   }
 
@@ -29,8 +29,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       userCount: count ?? 0,
     });
   } catch (error) {
-    const message = getErrorMessage(error, "Database connection failed");
+    console.error("admin db-check failed", error);
 
-    return res.status(500).json({ error: message, latencyMs: Date.now() - startedAt, status: "error" });
+    return res.status(500).json({ error: "Database connection failed", latencyMs: Date.now() - startedAt, status: "error" });
   }
 }

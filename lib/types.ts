@@ -4,9 +4,9 @@ export interface DatabaseUserRecord {
   user_id: string;
   username: string;
   email: string;
-  password_hash: string;
-  phone_number: string;
-  phone_country_code: string;
+  password_hash: string | null;
+  phone_number: string | null;
+  phone_country_code: string | null;
   phone_verified: boolean;
   phone_verification_token: string | null;
   phone_verification_attempts: number;
@@ -16,8 +16,8 @@ export interface DatabaseUserRecord {
   date_of_birth: string | null;
   gender: string | null;
   profile_picture_url: string | null;
-  country: string;
-  continent: string;
+  country: string | null;
+  continent: string | null;
   timezone: string | null;
   preferred_language: string;
   account_status: string;
@@ -32,6 +32,7 @@ export interface DatabaseUserRecord {
   failed_login_attempts: number;
   account_locked_until: string | null;
   metadata: Json | null;
+  google_sub: string | null;
 }
 
 export interface PhoneVerificationTokenRecord {
@@ -54,6 +55,43 @@ export interface LoginAuditLogRecord {
   continent: string | null;
 }
 
+export type RecoveryPurpose = "password_reset" | "account_lookup";
+
+export type RecoveryChannel = "email" | "sms";
+
+export interface RefreshSessionRecord {
+  session_id: string;
+  user_id: string;
+  token_hash: string;
+  previous_token_hash: string | null;
+  rotated_at: string | null;
+  remember: boolean;
+  user_agent: string | null;
+  ip_address: string | null;
+  created_at: string;
+  last_used_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+}
+
+export interface AccountRecoveryTokenRecord {
+  token_id: string;
+  user_id: string;
+  purpose: RecoveryPurpose;
+  channel: RecoveryChannel;
+  code_hash: string;
+  attempts: number;
+  expires_at: string;
+  used_at: string | null;
+  created_at: string;
+}
+
+export interface AuthRateLimitRecord {
+  bucket_key: string;
+  window_start: string;
+  hit_count: number;
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -62,11 +100,6 @@ export interface Database {
         Insert: Partial<DatabaseUserRecord> & {
           username: string;
           email: string;
-          password_hash: string;
-          phone_number: string;
-          phone_country_code: string;
-          country: string;
-          continent: string;
         };
         Update: Partial<DatabaseUserRecord>;
         Relationships: [];
@@ -89,9 +122,51 @@ export interface Database {
         Update: Partial<LoginAuditLogRecord>;
         Relationships: [];
       };
+      refresh_sessions: {
+        Row: RefreshSessionRecord;
+        Insert: Partial<RefreshSessionRecord> & {
+          user_id: string;
+          token_hash: string;
+          expires_at: string;
+        };
+        Update: Partial<RefreshSessionRecord>;
+        Relationships: [];
+      };
+      account_recovery_tokens: {
+        Row: AccountRecoveryTokenRecord;
+        Insert: Partial<AccountRecoveryTokenRecord> & {
+          user_id: string;
+          purpose: RecoveryPurpose;
+          channel: RecoveryChannel;
+          code_hash: string;
+          expires_at: string;
+        };
+        Update: Partial<AccountRecoveryTokenRecord>;
+        Relationships: [];
+      };
+      auth_rate_limits: {
+        Row: AuthRateLimitRecord;
+        Insert: Partial<AuthRateLimitRecord> & {
+          bucket_key: string;
+        };
+        Update: Partial<AuthRateLimitRecord>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      check_rate_limit: {
+        Args: {
+          p_key: string;
+          p_limit: number;
+          p_window_seconds: number;
+        };
+        Returns: {
+          allowed: boolean;
+          retry_after_seconds: number;
+        }[];
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
@@ -101,8 +176,8 @@ export interface PublicUser {
   user_id: string;
   username: string;
   email: string;
-  phone_number: string;
-  phone_country_code: string;
+  phone_number: string | null;
+  phone_country_code: string | null;
   phone_verified: boolean;
   email_verified: boolean;
   first_name: string | null;
@@ -110,8 +185,8 @@ export interface PublicUser {
   date_of_birth: string | null;
   gender: string | null;
   profile_picture_url: string | null;
-  country: string;
-  continent: string;
+  country: string | null;
+  continent: string | null;
   timezone: string | null;
   preferred_language: string;
   account_status: string;
@@ -130,16 +205,27 @@ export interface AuthTokenPayload {
   username: string;
   isAdmin: boolean;
   type: "access" | "refresh";
+  /** refresh_sessions.session_id */
+  sid: string;
+  /** Refresh token id; present on refresh tokens only. */
+  jti?: string;
 }
 
 export interface RegisterPayload {
-  username: string;
   email: string;
   password: string;
+  /** E.164, or national format together with countryIso or phoneCountryCode. */
   phoneNumber: string;
-  phoneCountryCode: string;
-  country: string;
-  continent: string;
+  /** Derived from the email when missing. */
+  username?: string;
+  /** Calling code hint such as "+880"; the stored value is derived from the parsed number. */
+  phoneCountryCode?: string;
+  /** ISO 3166-1 alpha-2 hint for a national-format phone number. */
+  countryIso?: string;
+  /** Derived from the phone number when missing. */
+  country?: string;
+  /** Derived from the phone number when missing. */
+  continent?: string;
   firstName?: string;
   lastName?: string;
   dateOfBirth?: string;
@@ -154,6 +240,8 @@ export interface LoginPayload {
   password: string;
   deviceInfo?: Json;
   continent?: string;
+  /** ISO 3166-1 alpha-2 hint for a phone identifier typed in national format. */
+  countryIso?: string;
 }
 
 export interface RefreshTokenPayload {
@@ -161,6 +249,7 @@ export interface RefreshTokenPayload {
 }
 
 export interface VerifyPhonePayload {
+  /** Only used when the request has no session (older mobile clients). */
   userId?: string;
   otpCode: string;
 }

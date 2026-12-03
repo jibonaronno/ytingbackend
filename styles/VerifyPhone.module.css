@@ -1,0 +1,39 @@
+/* Verify-phone-only styles; shared auth styles live in AuthForm.module.css. */
+
+.number {
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.code {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3em;
+}
+
+.devCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.actions a {
+  display: inline-block;
+  padding: var(--space-1) 0;
+}
+
+.countdown {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
