@@ -100,8 +100,18 @@ The backend will be available at:
 
 ```bash
 npm run lint
-npm run build
+npm run build // Only build
+// ...................
+npm run dev // run the server at http://localhost:3000/
 ```
+
+### 5a. ADMIN_DASHBOARD_KEY
+ADMIN_DASHBOARD_KEY stored in .env.local . it is a part of security to get access to admin page and supabase database connection. In the power shell 
+```bash
+curl.exe http://localhost:3000/api/admin/db-check -H "x-admin-key: $key" 
+// Replace $key with ADMIN_DASHBOARD_KEY from .env.local
+```
+Also the db check is available in homepage.
 
 ## 6. Deploy to Vercel
 
